@@ -1,0 +1,11 @@
+{
+  "$schema": "https://octocat.guru/octocat.schema.json",
+  "name": "Azure Governance Planner",
+  "tagline": "From compliance framework to Azure Policy design in minutes.",
+  "description": "Pick the frameworks you answer to, from NIST 800-53 and FedRAMP to CIS, PCI DSS and ISO 27001, and get a management group hierarchy and Azure Policy assignments built on the Azure Landing Zones library. See control coverage for each framework, estimate the monthly cost, and hand auditors an Excel compliance report.",
+  "url": "https://azpol.octocat.guru",
+  "icon": "🛡️",
+  "tags": ["azure", "governance", "compliance"],
+  "cta": "Design your governance",
+  "order": 4
+}

@@ -3,9 +3,21 @@
   "name": "Azure Governance Planner",
   "tagline": "From compliance framework to Azure Policy design in minutes.",
   "description": "Pick the frameworks you answer to, from NIST 800-53 and FedRAMP to CIS, PCI DSS and ISO 27001, and get a management group hierarchy and Azure Policy assignments built on the Azure Landing Zones library. See control coverage for each framework, estimate the monthly cost, and hand auditors an Excel compliance report.",
+  "features": [
+    "Choose from NIST 800-53, FedRAMP, CMMC, CIS, PCI DSS, ISO 27001 and more",
+    "Get a management group hierarchy and policy assignments based on Azure Landing Zones",
+    "See control-by-control coverage, plus Privileged Identity Management settings",
+    "Estimate the monthly cost of Defender, logging, backup and DDoS choices",
+    "Export Bicep, Terraform or Terragrunt, and an Excel compliance report for auditors"
+  ],
+  "audience": "Security, compliance and platform teams governing Azure tenants",
   "url": "https://azpol.octocat.guru",
   "icon": "🛡️",
-  "tags": ["azure", "governance", "compliance"],
+  "tags": [
+    "azure",
+    "governance",
+    "compliance"
+  ],
   "cta": "Design your governance",
   "order": 4
 }

@@ -44,6 +44,8 @@ jobs:
           sed -i "s#^const ALZ_REF = '.*';#const ALZ_REF = '${latest}';#" scripts/update-catalog.mjs
 
       - name: Update the catalog
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           cp src/data/catalog.json "$RUNNER_TEMP/catalog.before.json"
           npm run update-catalog

@@ -63,10 +63,41 @@ const ALZ_ARCHETYPES = [
   'landing_zones', 'corp', 'online', 'local', 'sandbox', 'decommissioned',
 ];
 
+/** In Actions, GitHub's API allows unauthenticated calls only 60 an hour per
+ * runner IP, which other jobs share, so the workflow passes its token. */
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+
+const ATTEMPTS = 5;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Wait before the next try: the server's Retry-After (seconds) when given, capped at 60 s, else 2, 4, 8, 16 s. */
+function backoff(attempt, res) {
+  const after = Number(res?.headers.get('retry-after'));
+  return after > 0 ? Math.min(after, 60) * 1000 : 2000 * 2 ** (attempt - 1);
+}
+
 async function get(url, as = 'json') {
-  const res = await fetch(url, { headers: { 'User-Agent': 'azure-governance-planner catalog script' } });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${url}`);
-  return as === 'json' ? res.json() : res.text();
+  const headers = { 'User-Agent': 'azure-governance-planner catalog script' };
+  if (GITHUB_TOKEN && new URL(url).hostname === 'api.github.com') headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
+  for (let attempt = 1; ; attempt++) {
+    let res;
+    try {
+      res = await fetch(url, { headers });
+    } catch (err) {
+      if (attempt === ATTEMPTS) throw new Error(`${err.message}: ${url}`);
+      await sleep(backoff(attempt));
+      continue;
+    }
+    if (res.ok) return as === 'json' ? res.json() : res.text();
+    // Retry what is usually brief (throttling, server errors such as raw.githubusercontent.com's
+    // "503 Backend.max_conn reached"); fail at once on the rest.
+    if ((res.status === 429 || res.status >= 500) && attempt < ATTEMPTS) {
+      console.warn(`  ${res.status} ${res.statusText}, retrying: ${url}`);
+      await sleep(backoff(attempt, res));
+      continue;
+    }
+    const left = res.headers.get('x-ratelimit-remaining');
+    throw new Error(`${res.status} ${res.statusText}${left === '0' ? ' (GitHub API rate limit reached)' : ''}: ${url}`);
+  }
 }
 
 const encodePath = (p) => p.split('/').map(encodeURIComponent).join('/');
